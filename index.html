@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-tn3f-original-192-v02.png">
+  <title>Registro de Obra</title>
+  <style>
+    :root{
+      --bg:#0f1419;
+      --bg2:#141b22;
+      --card:#171f27;
+      --card2:#1b2430;
+      --line:#273241;
+      --text:#f3f7fa;
+      --muted:#9eacba;
+      --green:#22c55e;
+      --green2:#16a34a;
+      --dark:#132330;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:Arial,Helvetica,sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#0d1217 0%, #111821 100%);
+      min-height:100vh;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .shell{max-width:840px;margin:0 auto;padding:16px 14px 30px}
+    .hero{
+      background:linear-gradient(180deg,#17222b 0%, #121a22 100%);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:18px 16px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      box-shadow:0 10px 30px rgba(0,0,0,.22);
+      margin-bottom:14px;
+    }
+    .hero img{
+      width:178px;height:104px;object-fit:contain;
+      background:#f7f8f9;border-radius:18px;padding:8px;
+      box-shadow:0 8px 22px rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.06);
+      flex:0 0 auto;
+    }
+    .hero h1{margin:0;font-size:26px;line-height:1.04}
+    .hero p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}
+    .version{
+      position:fixed;right:9px;bottom:6px;font-size:10px;
+      color:rgba(255,255,255,.18);letter-spacing:.04em;user-select:none
+    }
+    .card{
+      background:linear-gradient(180deg,#171f27 0%, #141c24 100%);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      margin-bottom:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,.14);
+    }
+    .section-title{
+      margin:0 0 10px;
+      font-size:14px;font-weight:700;letter-spacing:.02em;color:#dfe8ef;
+    }
+    label{display:block;margin:0 0 7px;font-size:14px;font-weight:700}
+    input[type="text"],select{
+      width:100%;padding:13px 14px;border-radius:13px;border:1px solid #2d3a49;
+      background:#0f1419;color:var(--text);font-size:16px;outline:none;
+    }
+    input[type="text"]::placeholder{color:#708191}
+    .hint{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    input[type="file"]{display:none}
+    .btn,.fileBtn,a.action{
+      display:inline-flex;align-items:center;justify-content:center;text-align:center;
+      width:100%;min-height:50px;border-radius:14px;border:0;cursor:pointer;
+      text-decoration:none;font-size:15px;font-weight:700;padding:12px 14px;
+      transition:transform .08s ease, opacity .2s ease;
+    }
+    .btn:active,.fileBtn:active,a.action:active{transform:scale(.99)}
+    .fileBtn,.btn.primary,a.action.primary{
+      background:linear-gradient(180deg,var(--green) 0%, var(--green2) 100%);
+      color:#04110a;
+    }
+    .btn.secondary,a.action.secondary{
+      background:#2a3543;color:#eff6fb;
+    }
+    .btn.warn{background:#f4ad24;color:#171717}
+    .btn.hidden,a.action.hidden,.hidden{display:none!important}
+    .status{min-height:20px;color:var(--muted);font-size:13px;white-space:pre-line;margin-top:2px}
+    .previewWrap{
+      width:100%;min-height:220px;border-radius:16px;border:1px solid #2c3947;
+      background:#0b1014;display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+    canvas,video{display:block;max-width:100%;height:auto}
+    video{width:100%}
+    .footer-note{font-size:12px;color:var(--muted);line-height:1.45}
+    .tag{display:inline-block;font-size:11px;color:#a9b8c5;border:1px solid #304050;border-radius:999px;padding:5px 8px;margin-top:10px;background:rgba(8,12,16,.18)}
+    @media (max-width:620px){
+      .row,.btn-grid{grid-template-columns:1fr}
+      .hero{align-items:flex-start;gap:12px}
+      .hero img{width:128px;height:86px}
+      .hero h1{font-size:23px}
+      .hero p{font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <img src="logo-tn3f-original-v02.png" alt="TN3F Electric Solutions">
+      <div>
+        <h1>Registro de Obra</h1>
+        <p>Fotos e vídeos de campo com carimbo de identificação.<br>Para laudos, levantamentos, orçamentos e acompanhamento de obras.</p>
+        <div class="tag">TN3F Electric Solutions</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Descrição</div>
+      <label for="descricao">Nome/legenda</label>
+      <input id="descricao" type="text" value="P1-P15" autocomplete="off" placeholder="Ex.: Frente galpão, Quadro QGBT, P15-P16">
+      <div class="hint">Esse texto aparece no canto da mídia e também vira o nome do arquivo salvo.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Configuração do carimbo</div>
+      <div class="row">
+        <div>
+          <label for="posicao">Posição</label>
+          <select id="posicao">
+            <option value="br">Inferior direito</option>
+            <option value="bl">Inferior esquerdo</option>
+            <option value="tr">Superior direito</option>
+            <option value="tl">Superior esquerdo</option>
+          </select>
+        </div>
+        <div>
+          <label for="fonte">Tamanho</label>
+          <select id="fonte">
+            <option value="small">Pequeno</option>
+            <option value="medium" selected>Médio</option>
+            <option value="large">Grande</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint">Fotos exportadas com qualidade fixa em 100%. Vídeos tentam gerar MP4 primeiro e usam WEBM só se o navegador não permitir MP4.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Captura</div>
+      <div class="btn-grid">
+        <label for="foto" class="fileBtn">Tirar foto / escolher imagem</label>
+        <label for="videoFile" class="fileBtn">Gravar vídeo / escolher vídeo</label>
+      </div>
+      <input id="foto" type="file" accept="image/*" capture="environment">
+      <input id="videoFile" type="file" accept="video/*" capture="environment">
+      <div style="margin-top:10px">
+        <button id="limpar" class="btn secondary" type="button">Limpar</button>
+      </div>
+      <div class="status" id="status">Nenhuma foto ou vídeo carregado.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Prévia</div>
+      <div class="previewWrap">
+        <canvas id="canvas"></canvas>
+        <video id="videoPreview" class="hidden" controls playsinline></video>
+      </div>
+      <div class="hint">No iPhone e no Android, se precisar salvar em outro lugar, use o próprio fluxo do sistema após baixar o arquivo.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Saída</div>
+      <div class="btn-grid">
+        <button id="processVideo" class="btn warn hidden" type="button">Processar vídeo com carimbo</button>
+        <button id="refazer" class="btn secondary hidden" type="button">Atualizar carimbo</button>
+        <a id="downloadImage" class="action primary hidden" download="RegistroDeObra.jpg">Baixar foto carimbada</a>
+        <a id="downloadVideo" class="action primary hidden" download="RegistroDeObra.mp4">Baixar vídeo carimbado</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="footer-note">
+        <strong>Uso recomendado:</strong> no iPhone e no Android, depois do download, se quiser mudar a pasta use o compartilhamento do próprio sistema.
+        <br><br>
+        <strong>Fluxo que deu certo no iPhone:</strong> Baixar vídeo com carimbo → Compartilhar → Ver mais → Salvar em Arquivos → Salvar.
+      </div>
+    </section>
+  </div>
+
+  <div class="version">V0.0 · logo v02</div>
+
+<script>
+(function () {
+  const inputFoto = document.getElementById('foto');
+  const inputVideo = document.getElementById('videoFile');
+  const descricao = document.getElementById('descricao');
+  const posicao = document.getElementById('posicao');
+  const fonte = document.getElementById('fonte');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const videoPreview = document.getElementById('videoPreview');
+  const downloadImage = document.getElementById('downloadImage');
+  const downloadVideo = document.getElementById('downloadVideo');
+  const processVideo = document.getElementById('processVideo');
+  const status = document.getElementById('status');
+  const limpar = document.getElementById('limpar');
+  const refazer = document.getElementById('refazer');
+
+  let img = null;
+  let imageBlob = null;
+  let videoBlob = null;
+  let videoObjectUrl = null;
+  let stampedVideoBlob = null;
+  let currentMode = 'none';
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  function sanitizeName(text) {
+    return (text || 'RegistroDeObra')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/Ω/g, 'Ohm')
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .replace(/[^\w\-.]+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 100) || 'RegistroDeObra';
+  }
+
+  function baseName() {
+    return sanitizeName(descricao.value.trim() || 'RegistroDeObra');
+  }
+
+  function fontScale(w, h) {
+    const minSide = Math.min(w, h);
+    if (fonte.value === 'small') return Math.max(22, Math.round(minSide * 0.028));
+    if (fonte.value === 'large') return Math.max(34, Math.round(minSide * 0.045));
+    return Math.max(28, Math.round(minSide * 0.036));
+  }
+
+  function wrapText(text, maxWidth, size) {
+    ctx.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width <= maxWidth || !line) line = test;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
+  }
+
+  function roundRect(targetCtx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    targetCtx.beginPath();
+    targetCtx.moveTo(x + radius, y);
+    targetCtx.arcTo(x + w, y, x + w, y + h, radius);
+    targetCtx.arcTo(x + w, y + h, x, y + h, radius);
+    targetCtx.arcTo(x, y + h, x, y, radius);
+    targetCtx.arcTo(x, y, x + w, y, radius);
+    targetCtx.closePath();
+  }
+
+  function drawStamp(targetCtx, w, h) {
+    const text = descricao.value.trim() || 'Sem descrição';
+    const size = fontScale(w, h);
+    const margin = Math.round(size * 0.75);
+    const paddingX = Math.round(size * 0.55);
+    const paddingY = Math.round(size * 0.38);
+    const lineHeight = Math.round(size * 1.2);
+    const maxWidth = Math.round(w * 0.72);
+
+    targetCtx.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+    targetCtx.textBaseline = 'top';
+
+    const lines = wrapText(text, maxWidth, size);
+    let textWidth = 0;
+    for (const line of lines) textWidth = Math.max(textWidth, targetCtx.measureText(line).width);
+
+    const boxW = Math.ceil(textWidth + paddingX * 2);
+    const boxH = Math.ceil(lines.length * lineHeight + paddingY * 2);
+
+    let x = margin;
+    let y = margin;
+    if (posicao.value.includes('r')) x = w - boxW - margin;
+    if (posicao.value.includes('b')) y = h - boxH - margin;
+
+    targetCtx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+    roundRect(targetCtx, x, y, boxW, boxH, Math.round(size * 0.25));
+    targetCtx.fill();
+
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.strokeStyle = 'rgba(0,0,0,0.45)';
+    targetCtx.lineWidth = Math.max(2, Math.round(size * 0.08));
+
+    lines.forEach((line, i) => {
+      const tx = x + paddingX;
+      const ty = y + paddingY + i * lineHeight;
+      targetCtx.strokeText(line, tx, ty);
+      targetCtx.fillText(line, tx, ty);
+    });
+  }
+
+  function drawStampedImage() {
+    if (!img) return;
+    currentMode = 'image';
+    videoPreview.classList.add('hidden');
+    canvas.classList.remove('hidden');
+
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    drawStamp(ctx, canvas.width, canvas.height);
+
+    canvas.toBlob((blob) => {
+      imageBlob = blob;
+      const url = URL.createObjectURL(blob);
+      downloadImage.href = url;
+      downloadImage.download = `${baseName()}.jpg`;
+      downloadImage.classList.remove('hidden');
+      refazer.classList.remove('hidden');
+      processVideo.classList.add('hidden');
+      downloadVideo.classList.add('hidden');
+      status.textContent = `Foto pronta. Resolução: ${canvas.width} x ${canvas.height}.`;
+    }, 'image/jpeg', 1.0);
+  }
+
+  inputFoto.addEventListener('change', () => {
+    const file = inputFoto.files && inputFoto.files[0];
+    if (!file) return;
+    resetOutputs();
+    const reader = new FileReader();
+    status.textContent = 'Carregando imagem...';
+    reader.onload = (e) => {
+      const image = new Image();
+      image.onload = () => { img = image; drawStampedImage(); };
+      image.onerror = () => { status.textContent = 'Não consegui carregar essa imagem.'; };
+      image.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  inputVideo.addEventListener('change', () => {
+    const file = inputVideo.files && inputVideo.files[0];
+    if (!file) return;
+    resetOutputs();
+    currentMode = 'video';
+    videoBlob = file;
+    stampedVideoBlob = null;
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = URL.createObjectURL(file);
+    videoPreview.src = videoObjectUrl;
+    videoPreview.classList.remove('hidden');
+    canvas.classList.add('hidden');
+    processVideo.classList.remove('hidden');
+    refazer.classList.add('hidden');
+    status.textContent = 'Vídeo carregado. Toque em “Processar vídeo com carimbo”.';
+  });
+
+  [descricao, posicao, fonte].forEach(el => {
+    el.addEventListener('input', () => {
+      if (currentMode === 'image' && img) drawStampedImage();
+      if (currentMode === 'video') {
+        downloadVideo.download = `${baseName()}.mp4`;
+        downloadImage.download = `${baseName()}.jpg`;
+      }
+    });
+    el.addEventListener('change', () => {
+      if (currentMode === 'image' && img) drawStampedImage();
+    });
+  });
+
+  refazer.addEventListener('click', () => {
+    if (currentMode === 'image') drawStampedImage();
+  });
+
+  processVideo.addEventListener('click', async () => {
+    if (!videoBlob) return;
+    try {
+      processVideo.disabled = true;
+      status.textContent = 'Processando vídeo... mantenha esta tela aberta.';
+
+      const srcVideo = document.createElement('video');
+      srcVideo.src = videoObjectUrl || URL.createObjectURL(videoBlob);
+      srcVideo.muted = true;
+      srcVideo.playsInline = true;
+      srcVideo.preload = 'metadata';
+
+      await new Promise((resolve, reject) => {
+        srcVideo.onloadedmetadata = resolve;
+        srcVideo.onerror = reject;
+      });
+
+      const w = srcVideo.videoWidth || 1280;
+      const h = srcVideo.videoHeight || 720;
+      canvas.width = w;
+      canvas.height = h;
+      canvas.classList.remove('hidden');
+      videoPreview.classList.add('hidden');
+
+      const fps = 30;
+      const canvasStream = canvas.captureStream ? canvas.captureStream(fps) : null;
+      if (!canvasStream || typeof MediaRecorder === 'undefined') {
+        throw new Error('Este navegador não suporta gravação de vídeo com carimbo.');
+      }
+
+      let outputStream = new MediaStream(canvasStream.getVideoTracks());
+
+      const vCap = srcVideo.captureStream ? srcVideo.captureStream() : (srcVideo.mozCaptureStream ? srcVideo.mozCaptureStream() : null);
+      if (vCap) vCap.getAudioTracks().forEach(track => outputStream.addTrack(track));
+
+      const formatOptions = [
+        { mime: 'video/mp4;codecs="avc1.42E01E, mp4a.40.2"', ext: 'mp4' },
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+        { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' }
+      ];
+
+      let selectedFormat = null;
+      for (const opt of formatOptions) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(opt.mime)) {
+          selectedFormat = opt;
+          break;
+        }
+      }
+      if (!selectedFormat) throw new Error('Este navegador não suporta processar vídeo com carimbo neste app.');
+
+      const chunks = [];
+      if (!outputStream.getAudioTracks().length) {
+        status.textContent = 'Aviso: não consegui capturar o áudio original. O vídeo pode sair sem áudio neste navegador.';
+      } else if (selectedFormat.ext === 'webm') {
+        status.textContent = 'Seu navegador não permitiu MP4. Vou gerar WEBM como formato reserva.';
+      } else {
+        status.textContent = 'Gerando MP4 com carimbo...';
+      }
+
+      const recorder = new MediaRecorder(outputStream, { mimeType: selectedFormat.mime });
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size) chunks.push(event.data);
+      };
+
+      const done = new Promise((resolve) => { recorder.onstop = () => resolve(); });
+
+      recorder.start(1000);
+      await srcVideo.play();
+      await renderVideoLoop(srcVideo, w, h);
+      recorder.stop();
+      await done;
+
+      const finalType = selectedFormat.ext === 'mp4' ? 'video/mp4' : 'video/webm';
+      stampedVideoBlob = new Blob(chunks, { type: finalType });
+
+      const url = URL.createObjectURL(stampedVideoBlob);
+      downloadVideo.href = url;
+      downloadVideo.download = `${baseName()}.${selectedFormat.ext}`;
+      downloadVideo.classList.remove('hidden');
+
+      const audioMsg = outputStream.getAudioTracks().length
+        ? 'Áudio detectado e incluído, se o navegador concluir a gravação corretamente.'
+        : 'Áudio não detectado neste navegador.';
+      const fallbackMsg = selectedFormat.ext === 'mp4'
+        ? 'Formato final: MP4.'
+        : 'Formato final: WEBM. O navegador não permitiu gerar MP4.';
+      status.textContent = `Vídeo pronto.\n${fallbackMsg}\n${audioMsg}`;
+    } catch (err) {
+      status.textContent = `Não consegui processar o vídeo neste navegador.\n${err.message || err}`;
+      canvas.classList.add('hidden');
+      videoPreview.classList.remove('hidden');
+    } finally {
+      processVideo.disabled = false;
+    }
+  });
+
+  async function renderVideoLoop(video, w, h) {
+    return new Promise((resolve) => {
+      function drawFrame() {
+        if (video.ended || (video.paused && video.currentTime >= video.duration)) {
+          resolve();
+          return;
+        }
+        ctx.drawImage(video, 0, 0, w, h);
+        drawStamp(ctx, w, h);
+        requestAnimationFrame(drawFrame);
+      }
+      video.onended = resolve;
+      drawFrame();
+    });
+  }
+
+  function resetOutputs() {
+    imageBlob = null;
+    stampedVideoBlob = null;
+    downloadImage.classList.add('hidden');
+    downloadVideo.classList.add('hidden');
+    processVideo.classList.add('hidden');
+    refazer.classList.add('hidden');
+  }
+
+  limpar.addEventListener('click', () => {
+    currentMode = 'none';
+    img = null;
+    videoBlob = null;
+    stampedVideoBlob = null;
+    inputFoto.value = '';
+    inputVideo.value = '';
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = null;
+    videoPreview.removeAttribute('src');
+    videoPreview.classList.add('hidden');
+    canvas.classList.remove('hidden');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.width = 300;
+    canvas.height = 180;
+    drawPlaceholder();
+    resetOutputs();
+    status.textContent = 'Nenhuma foto ou vídeo carregado.';
+  });
+
+  function drawPlaceholder() {
+    ctx.fillStyle = '#0b1014';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#8ea0b1';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Prévia da foto/vídeo', canvas.width/2, canvas.height/2);
+    ctx.textAlign = 'left';
+  }
+
+  canvas.width = 300;
+  canvas.height = 180;
+  drawPlaceholder();
+})();
+</script>
+<!-- build: registro-de-obra-v0.0-logo-original-v02 -->
+</body>
+</html>

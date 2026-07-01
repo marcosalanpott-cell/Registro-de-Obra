@@ -1,0 +1,25 @@
+{
+  "name": "Registro de Obra",
+  "short_name": "Registro Obra",
+  "description": "Fotos e vídeos de campo com carimbo de identificação para obras, laudos e levantamentos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-tn3f-original-192-v02.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-tn3f-original-512-v02.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
