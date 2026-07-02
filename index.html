@@ -75,6 +75,7 @@
     .hint{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--muted)}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{grid-column:1 / -1}
     input[type="file"]{display:none}
     .btn,.fileBtn,a.action{
       display:inline-flex;align-items:center;justify-content:center;text-align:center;
@@ -173,7 +174,7 @@
         <canvas id="canvas"></canvas>
         <video id="videoPreview" class="hidden" controls playsinline></video>
       </div>
-      <div class="hint">No iPhone e no Android, se precisar salvar em outro lugar, use o próprio fluxo do sistema após baixar o arquivo.</div>
+      <div class="hint">No iPhone, use o botão de baixar e depois salve pelo menu do sistema. No Android, use o botão abaixo do download para escolher o local de salvamento.</div>
     </section>
 
     <section class="card">
@@ -182,20 +183,22 @@
         <button id="processVideo" class="btn warn hidden" type="button">Processar vídeo com carimbo</button>
         <button id="refazer" class="btn secondary hidden" type="button">Atualizar carimbo</button>
         <a id="downloadImage" class="action primary hidden" download="RegistroDeObra.jpg">Baixar foto carimbada</a>
+        <button id="saveImageAs" class="btn secondary hidden full" type="button">Escolher local para salvar foto no Android</button>
         <a id="downloadVideo" class="action primary hidden" download="RegistroDeObra.mp4">Baixar vídeo carimbado</a>
+        <button id="saveVideoAs" class="btn secondary hidden full" type="button">Escolher local para salvar vídeo no Android</button>
       </div>
     </section>
 
     <section class="card">
       <div class="footer-note">
-        <strong>Uso recomendado:</strong> no iPhone e no Android, depois do download, se quiser mudar a pasta use o compartilhamento do próprio sistema.
+        <strong>Uso recomendado:</strong> no iPhone, use o fluxo do próprio sistema após baixar. No Android, use o botão específico abaixo do download para escolher o local de salvamento.
         <br><br>
         <strong>Fluxo que deu certo no iPhone:</strong> Baixar vídeo com carimbo → Compartilhar → Ver mais → Salvar em Arquivos → Salvar.
       </div>
     </section>
   </div>
 
-  <div class="version">V0.0 · logo v02</div>
+  <div class="version">V0.0 · salvar Android v04</div>
 
 <script>
 (function () {
@@ -209,6 +212,8 @@
   const videoPreview = document.getElementById('videoPreview');
   const downloadImage = document.getElementById('downloadImage');
   const downloadVideo = document.getElementById('downloadVideo');
+  const saveImageAs = document.getElementById('saveImageAs');
+  const saveVideoAs = document.getElementById('saveVideoAs');
   const processVideo = document.getElementById('processVideo');
   const status = document.getElementById('status');
   const limpar = document.getElementById('limpar');
@@ -332,6 +337,7 @@
       downloadImage.href = url;
       downloadImage.download = `${baseName()}.jpg`;
       downloadImage.classList.remove('hidden');
+      saveImageAs.classList.remove('hidden');
       refazer.classList.remove('hidden');
       processVideo.classList.add('hidden');
       downloadVideo.classList.add('hidden');
@@ -473,6 +479,7 @@
       downloadVideo.href = url;
       downloadVideo.download = `${baseName()}.${selectedFormat.ext}`;
       downloadVideo.classList.remove('hidden');
+      saveVideoAs.classList.remove('hidden');
 
       const audioMsg = outputStream.getAudioTracks().length
         ? 'Áudio detectado e incluído, se o navegador concluir a gravação corretamente.'
@@ -506,11 +513,53 @@
     });
   }
 
+  saveImageAs.addEventListener('click', async () => {
+    if (!imageBlob) return;
+    await saveBlobWithPicker(imageBlob, `${baseName()}.jpg`, 'image/jpeg');
+  });
+
+  saveVideoAs.addEventListener('click', async () => {
+    if (!stampedVideoBlob) return;
+    const ext = stampedVideoBlob.type.includes('webm') ? 'webm' : 'mp4';
+    await saveBlobWithPicker(stampedVideoBlob, `${baseName()}.${ext}`, stampedVideoBlob.type || 'video/mp4');
+  });
+
+  async function saveBlobWithPicker(blob, suggestedName, mimeType) {
+    if (!window.showSaveFilePicker) {
+      status.textContent = 'Este navegador não permite escolher pasta/local diretamente. No Android, teste pelo Chrome atualizado. Se não abrir, use o botão de baixar.';
+      return;
+    }
+
+    try {
+      const extension = suggestedName.slice(suggestedName.lastIndexOf('.'));
+      const handle = await window.showSaveFilePicker({
+        suggestedName,
+        types: [{
+          description: 'Arquivo gerado pelo Registro de Obra',
+          accept: { [mimeType]: [extension] }
+        }]
+      });
+
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      status.textContent = `Arquivo salvo no local escolhido: ${suggestedName}`;
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        status.textContent = 'Salvamento cancelado.';
+      } else {
+        status.textContent = `Não consegui salvar no local escolhido. Use o botão de baixar.\n${err.message || err}`;
+      }
+    }
+  }
+
   function resetOutputs() {
     imageBlob = null;
     stampedVideoBlob = null;
     downloadImage.classList.add('hidden');
     downloadVideo.classList.add('hidden');
+    saveImageAs.classList.add('hidden');
+    saveVideoAs.classList.add('hidden');
     processVideo.classList.add('hidden');
     refazer.classList.add('hidden');
   }
@@ -550,6 +599,6 @@
   drawPlaceholder();
 })();
 </script>
-<!-- build: registro-de-obra-v0.0-logo-original-v02 -->
+<!-- build: registro-de-obra-v0.0-v04-botao-salvar-android -->
 </body>
 </html>

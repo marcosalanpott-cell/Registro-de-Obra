@@ -1,4 +1,4 @@
-const CACHE_NAME = 'registro-de-obra-v0-0-logo-original-v02';
+const CACHE_NAME = 'registro-de-obra-v0-0-v04-botao-salvar-android';
 const ASSETS = [
   './',
   './index.html',
